@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Food Recommendation System</title>
+    <!-- <link rel="stylesheet" type="text/css" href="style.css"> -->
+    <style>
+        /* Add your custom styles here */
+	    body {
+            background-image: linear-gradient(rgba(255, 20, 147, 0.55), rgba(255, 77, 166, 0.55)), url("https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=1920&q=80");
+            background-size: cover, cover;
+            background-position: center, center;
+            background-repeat: no-repeat, no-repeat;
+            background-attachment: fixed, fixed;
+            animation: none;
+            margin: 0;
+            padding: 20px;
+            font-family: sans-serif;
+            color: #ffffff;
+        }
+
+        /* removed gradient shift animation when using photo background */
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            letter-spacing: 0.5px;
+            text-shadow: 0 4px 18px rgba(0,0,0,0.25);
+        }
+
+        form {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .search-form {
+            gap: 12px;
+        }
+
+        .cuisine-chips {
+            margin: 10px auto 20px auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+        .chip {
+            background: rgba(255,255,255,0.9);
+            color: #ff1493;
+            border: 1px solid rgba(0,0,0,0.06);
+            padding: 8px 14px;
+            border-radius: 9999px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+            transition: transform 0.08s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+            user-select: none;
+        }
+        .chip:hover { transform: translateY(-1px); box-shadow: 0 10px 18px rgba(0,0,0,0.2); }
+        .chip.active { background: #ffffff; }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 24px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.08));
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+            backdrop-filter: blur(6px);
+            position: relative;
+            z-index: 2;
+        }
+
+        label {
+            font-size: 18px;
+            margin-right: 10px;
+        }
+
+        input[type="text"] {
+            padding: 14px 18px;
+            font-size: 18px;
+            border: none;
+            border-radius: 9999px;
+            width: 420px;
+            max-width: 80vw;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+            outline: none;
+        }
+
+        input[type="text"]::placeholder {
+            color: #888;
+        }
+
+        button {
+            padding: 12px 22px;
+            font-size: 16px;
+            background-color: #ffffff;
+            color: #ff1493;
+            border: none;
+            border-radius: 9999px;
+            cursor: pointer;
+            font-weight: 700;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+            transition: transform 0.08s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(0,0,0,0.25);
+            background-color: #f5f5f5;
+        }
+
+        h2 {
+            margin-top: 20px;
+        }
+
+        ul {
+            margin-top: 10px;
+            padding-left: 20px;
+        }
+
+        .dishes {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            list-style: none;
+            padding: 0;
+        }
+
+        .dishes li {
+            font-size: 18px;
+            margin: 0;
+            background-color: rgba(0, 0, 0, 0.45);
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+            backdrop-filter: blur(2px);
+            cursor: pointer;
+            transition: transform 0.1s ease, background-color 0.2s ease;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 10px 24px rgba(0,0,0,0.25);
+            min-height: 84px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .dishes li:hover {
+            transform: translateY(-2px);
+            background-color: rgba(0, 0, 0, 0.55);
+        }
+
+        .details-box {
+            margin-top: 20px;
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 16px;
+            border-radius: 8px;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+            display: none;
+            border: 1px solid rgba(255,255,255,0.25);
+            box-shadow: 0 10px 24px rgba(0,0,0,0.25);
+        }
+        .details-title { font-weight: bold; margin-bottom: 8px; font-size: 20px; }
+        .details-meta { font-size: 14px; opacity: 0.9; margin-bottom: 10px; display: flex; gap: 12px; align-items: center; }
+        .details-desc { font-size: 16px; line-height: 1.5; }
+        .rating-badge { background: #fff; color: #ff1493; font-weight: 700; padding: 4px 10px; border-radius: 9999px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .rating-count { opacity: 0.85; }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        @media (max-width: 900px) {
+            .dishes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 560px) {
+            .dishes { grid-template-columns: 1fr; }
+            input[type="text"] { width: 100%; }
+        }
+
+        /* Floating glow shapes for interactive feel */
+        .bg-decor {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .bg-decor span {
+            position: absolute;
+            display: block;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            filter: blur(28px);
+            opacity: 0.25;
+            mix-blend-mode: screen;
+            animation: float 24s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0) scale(1); }
+            50% { transform: translateY(-40px) translateX(20px) scale(1.05); }
+        }
+        .bg-decor span:nth-child(1) { background: #ffd1e8; top: 8%; left: 6%; animation-delay: 0s; }
+        .bg-decor span:nth-child(2) { background: #ffc2dd; top: 18%; right: 10%; animation-delay: 2s; }
+        .bg-decor span:nth-child(3) { background: #ffe0f0; bottom: 12%; left: 14%; animation-delay: 4s; }
+        .bg-decor span:nth-child(4) { background: #ff99cc; bottom: 8%; right: 16%; animation-delay: 6s; }
+        .bg-decor span:nth-child(5) { background: #ffb3de; top: 48%; left: 46%; animation-delay: 1s; }
+
+        @media (prefers-reduced-motion: reduce) {
+            body { animation: none; }
+            .bg-decor span { animation: none; }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="bg-decor">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+    <div class="container">
+        <h1>Food Recommendation System</h1>
+        <form id="recommendationForm" class="search-form" method="POST" action="/recommend">
+            <label for="dishName" class="visually-hidden">Enter Dish Name:</label>
+            <input type="text" id="dishName" name="dishName" required placeholder="Search dishes (e.g., Chicken Tikka)">
+            <button type="submit">Search</button>
+        </form>
+        <h2>Recommended Dishes:</h2>
+        <div class="cuisine-chips" id="cuisineChips"></div>
+        <ul id="recommendedDishes" class="dishes"></ul>
+        <div id="dishDetails" class="details-box">
+            <div class="details-title" id="detailsTitle"></div>
+            <div class="details-meta" id="detailsMeta"></div>
+            <div class="details-desc" id="detailsDesc"></div>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript code remains the same
+	document.getElementById("recommendationForm").addEventListener("submit", function(event) {
+            event.preventDefault();
+            var dishName = document.getElementById("dishName").value;
+            getRecommendedDishes(dishName);
+        });
+
+        function getRecommendedDishes(dishName) {
+            fetch('/recommend', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ 'name': dishName })
+            })
+            .then(response => response.json())
+            .then(data => {
+                var recommendedDishes = data.recommended_dishes;
+                displayRecommendedDishes(recommendedDishes);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        }
+
+        function displayRecommendedDishes(dishes) {
+            var ul = document.getElementById("recommendedDishes");
+            ul.innerHTML = ""; // Clear the existing list
+
+            dishes.slice(0, 6).forEach(function(item) {
+                var li = document.createElement("li");
+                var name = typeof item === 'string' ? item : item.name;
+                var rating = (typeof item === 'object' && item !== null) ? item.rating : null;
+                var ratingCount = (typeof item === 'object' && item !== null) ? item.rating_count : 0;
+
+                var content = document.createElement('div');
+                content.style.display = 'flex';
+                content.style.flexDirection = 'column';
+                content.style.alignItems = 'center';
+                content.style.gap = '6px';
+
+                var title = document.createElement('div');
+                title.textContent = name;
+                content.appendChild(title);
+
+                if (rating !== null && rating !== undefined) {
+                    var row = document.createElement('div');
+                    row.style.display = 'flex';
+                    row.style.alignItems = 'center';
+                    row.style.gap = '8px';
+
+                    var badge = document.createElement('span');
+                    badge.className = 'rating-badge';
+                    badge.textContent = rating + ' ★';
+                    row.appendChild(badge);
+
+                    var count = document.createElement('span');
+                    count.className = 'rating-count';
+                    count.textContent = '(' + (ratingCount || 0) + ')';
+                    row.appendChild(count);
+
+                    content.appendChild(row);
+                }
+
+                li.appendChild(content);
+                li.addEventListener('click', function() { fetchDishDetails(name); });
+                ul.appendChild(li);
+            });
+        }
+
+        function fetchDishDetails(name) {
+            fetch('/dish?name=' + encodeURIComponent(name))
+              .then(function(response) { return response.json(); })
+              .then(function(data) {
+                  if (data.error) {
+                      showDetails({ Name: name, C_Type: '', Veg_Non: '', Describe: 'No description found.' });
+                  } else {
+                      showDetails(data);
+                  }
+              })
+              .catch(function() {
+                  showDetails({ Name: name, C_Type: '', Veg_Non: '', Describe: 'Error fetching details.' });
+              });
+        }
+
+        function showDetails(info) {
+            var box = document.getElementById('dishDetails');
+            document.getElementById('detailsTitle').textContent = info.Name || '';
+            var metaParts = [info.C_Type, info.Veg_Non].filter(Boolean);
+            var metaEl = document.getElementById('detailsMeta');
+            metaEl.innerHTML = '';
+            if (info.Rating !== null && info.Rating !== undefined) {
+                var badge = document.createElement('span');
+                badge.className = 'rating-badge';
+                badge.textContent = info.Rating + ' ★';
+                metaEl.appendChild(badge);
+                var count = document.createElement('span');
+                count.className = 'rating-count';
+                count.textContent = '(' + (info.RatingCount || 0) + ')';
+                metaEl.appendChild(count);
+            }
+            if (metaParts.length) {
+                var rest = document.createElement('span');
+                rest.textContent = (info.Rating ? ' • ' : '') + metaParts.join(' • ');
+                metaEl.appendChild(rest);
+            }
+            document.getElementById('detailsDesc').textContent = info.Describe || '';
+            box.style.display = 'block';
+        }
+
+        // Cuisine chips
+        (function initCuisineChips() {
+            var container = document.getElementById('cuisineChips');
+            fetch('/cuisines')
+              .then(function(res){ return res.json(); })
+              .then(function(data){
+                  var cuisines = (data && data.cuisines) ? data.cuisines : [];
+                  container.innerHTML = '';
+                  cuisines.forEach(function(c){
+                      var chip = document.createElement('button');
+                      chip.type = 'button';
+                      chip.className = 'chip';
+                      chip.textContent = c;
+                      chip.addEventListener('click', function(){
+                          Array.prototype.forEach.call(container.children, function(child){ child.classList.remove('active'); });
+                          chip.classList.add('active');
+                          fetchByCuisine(c);
+                      });
+                      container.appendChild(chip);
+                  });
+              })
+              .catch(function(){ /* silently ignore */ });
+        })();
+
+        function fetchByCuisine(cuisine) {
+            fetch('/cuisine?type=' + encodeURIComponent(cuisine))
+              .then(function(res){ return res.json(); })
+              .then(function(data){
+                  var dishes = (data && data.dishes) ? data.dishes.map(function(d){ return { name: d.name, rating: d.rating, rating_count: d.rating_count }; }) : [];
+                  displayRecommendedDishes(dishes);
+              })
+              .catch(function(){
+                  displayRecommendedDishes([]);
+              });
+        }
+
+    </script>
+</body>
+</html>

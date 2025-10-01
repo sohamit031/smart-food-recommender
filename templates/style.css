@@ -1,0 +1,97 @@
+body {
+    background-image: url("../images/img1.png");
+    /* background: linear-gradient(135deg, #FFFFCC, #87CEEB); */
+    margin: 0;
+    padding: 20px;
+    font-family: sans-serif;
+    color: #333;
+}
+
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+    background-color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+form {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+label {
+    font-size: 18px;
+    margin-right: 10px;
+}
+
+input[type="text"] {
+    padding: 10px;
+    font-size: 16px;
+    border: none;
+    border-radius: 4px;
+}
+
+button {
+    padding: 10px 20px;
+    font-size: 16px;
+    background-color: #FF6F00;
+    color: #FFF;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+h2 {
+    margin-top: 20px;
+}
+
+.dishes {
+    list-style: none;
+    padding: 0;
+}
+
+.dishes li {
+    font-size: 16px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+}
+
+.dishes li:last-child {
+    border-bottom: none;
+}
+
+.dish-info {
+    display: flex;
+    align-items: center;
+}
+
+.dish-image {
+    width: 100px;
+    height: 100px;
+    margin-right: 20px;
+}
+
+.dish-description {
+    flex: 1;
+}
+
+.dish-name {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.dish-rating {
+    font-size: 14px;
+    color: #888;
+}

@@ -1,0 +1,11 @@
+{
+  "name": "foodrecommendationsystem-main",
+  "version": "1.0.0",
+  "description": "This is a Food Recommendation System that suggests dishes based on various features and descriptions. It uses content-based filtering techniques to provide personalized recommendations to users.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "ISC"
+}
