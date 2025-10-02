@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, jsonify
 import pandas as pd
+import os
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 import string
@@ -7,8 +8,15 @@ from fuzzywuzzy import fuzz
 
 app = Flask(__name__)
 
-df = pd.read_csv('dataset/1662574418893344.csv')
-ratings_df = pd.read_csv('dataset/ratings.csv')
+# Resolve dataset paths relative to this file so it works regardless of CWD
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATASET_DIR = os.path.join(BASE_DIR, 'dataset')
+
+df_path = os.path.join(DATASET_DIR, '1662574418893344.csv')
+ratings_path = os.path.join(DATASET_DIR, 'ratings.csv')
+
+df = pd.read_csv(df_path)
+ratings_df = pd.read_csv(ratings_path)
 
 # Precompute average rating and count per Food_ID
 ratings_agg = ratings_df.groupby('Food_ID')['Rating'].agg(['mean', 'count']).reset_index()
@@ -53,53 +61,42 @@ vect2 = TfidfVectorizer(stop_words='english')
 vect_X = vect2.fit_transform(df['features'])
 cosine_similarity2 = cosine_similarity(vect_X, vect_X)
 
+# Build fast-lookup maps for dish indices (case-insensitive)
 food_items = pd.Series(df.index, index=df['Name']).drop_duplicates()
+food_items_lower = pd.Series(df.index, index=df['Name'].str.lower()).drop_duplicates()
 
 
 #--------------------------------------------------------
 
 def find_similar_dish(title):
-    # If the dish is in the dataframe, return its index
-    if title in food_items:
-        print("Found the same one")
-        return food_items[title]
-    else:
-        # Use fuzzy matching to find a similar dish
-        print("Fuzzy matching")
-        matches = []
-        for dish_name in food_items.index:
-            ratio = fuzz.ratio(title.lower(), dish_name.lower())
-            if ratio >= 50:  # Adjust the threshold as needed
-                matches.append((dish_name, ratio))
-        # Sort matches by similarity ratio
-        matches = sorted(matches, key=lambda x: x[1], reverse=True)
-        if matches:
-            print(f"Similar dish found: {matches[0][0]}")
-            return food_items[matches[0][0]]  # Return the index of the most similar dish
-        else:
-            print("No similar dish found")
-            return "No similar dish found"
+    # Normalize to lowercase for robust matching
+    lowered = title.lower().strip()
+    # Exact case-insensitive match
+    if lowered in food_items_lower:
+        return int(food_items_lower[lowered])
+    # Fuzzy matching to find a similar dish
+    matches = []
+    for dish_name in food_items.index:
+        ratio = fuzz.ratio(lowered, dish_name.lower())
+        if ratio >= 50:  # threshold
+            matches.append((dish_name, ratio))
+    matches = sorted(matches, key=lambda x: x[1], reverse=True)
+    if matches:
+        return int(food_items[matches[0][0]])
+    # Not found
+    return None
 
 def food_recommendations_advanced(title):
-    print("IN")
     try:
-        # Attempt to find the given dish or a similar one
-        print("Input:", title)
         food_index = find_similar_dish(title)
-        if food_index == "No similar dish found":
-            return ("No similar dish found")
-        if food_index is not None:
-            similarity_scores = list(enumerate(cosine_similarity2[food_index]))
-            similarity_scores = sorted(similarity_scores, key=lambda x: x[1], reverse=True)
-            most_recommended_scores = similarity_scores[1:6]
-            most_recommended_dishes = [df['Name'].iloc[i[0]] for i in most_recommended_scores]
-            print(most_recommended_dishes)
-            return most_recommended_dishes
-        else:
-            print("No recommendations available")
+        if food_index is None:
             return []
-    except Exception as e:
-        print("Error:")
+        similarity_scores = list(enumerate(cosine_similarity2[food_index]))
+        similarity_scores = sorted(similarity_scores, key=lambda x: x[1], reverse=True)
+        most_recommended_scores = similarity_scores[1:6]
+        most_recommended_dishes = [df['Name'].iloc[i[0]] for i in most_recommended_scores]
+        return most_recommended_dishes
+    except Exception:
         return []
 
 # Example usage:
@@ -141,6 +138,8 @@ def recommend():
     data = request.json
     dish_name = data['name'].lower()
     recommended_dishes = food_recommendations_advanced(dish_name)
+    if not isinstance(recommended_dishes, list):
+        recommended_dishes = []
 
     enriched = []
     for name in recommended_dishes:
